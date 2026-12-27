@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Offline Freelance Invoice Generator — Free Edition</title>
+<style>
+  :root {
+    --bg: #0b0f19; --card: #111827; --border: #1e293b; --border-2: #26334a;
+    --text: #f8fafc; --muted: #94a3b8; --emerald: #10b981; --emerald-hi: #34d399; --cyan: #22d3ee; --red: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, system-ui, sans-serif;
+    font-size: 14px; line-height: 1.45;
+  }
+  button, input, select, textarea { font-family: inherit; font-size: 13.5px; }
+  .wrap { max-width: 1220px; margin: 0 auto; padding: 20px 22px 50px; }
+  .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+  .brand h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+  .brand h1 span { color: var(--cyan); }
+  .brand p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+  .btn { appearance: none; border: 1px solid var(--border-2); background: var(--card); color: var(--text); padding: 8px 13px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; }
+  .btn:hover { background: #172033; }
+  .btn-primary { background: var(--emerald); color: #03130d; border-color: var(--emerald); }
+  .btn-primary:hover { background: var(--emerald-hi); }
+  .btn-cyan { background: rgba(34,211,238,0.14); color: var(--cyan); border-color: rgba(34,211,238,0.4); }
+  .btn-danger { background: rgba(239,68,68,0.12); color: #fca5a5; border-color: rgba(239,68,68,0.35); }
+  .btn-sm { padding: 5px 9px; font-size: 12px; }
+  .split { display: grid; grid-template-columns: 1fr 1.05fr; gap: 18px; align-items: start; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 14px; }
+  .card h2 { margin: 0 0 12px; font-size: 15px; font-weight: 700; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 10px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  .field input, .field textarea, .field select { background: var(--bg); color: var(--text); border: 1px solid var(--border-2); border-radius: 8px; padding: 8px 10px; outline: none; width: 100%; }
+  .field input:focus, .field textarea:focus { border-color: var(--cyan); }
+  .line-row { display: grid; grid-template-columns: 2.3fr 0.7fr 0.9fr auto; gap: 8px; margin-bottom: 8px; align-items: center; }
+  .inv-sheet { background: #ffffff; color: #0f172a; border-radius: 10px; padding: 36px 40px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); border: 1px solid #cbd5e1; }
+  .inv-sheet * { color: #0f172a; }
+  .inv-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 2px solid #0f172a; padding-bottom: 16px; margin-bottom: 20px; }
+  .inv-biz { font-size: 20px; font-weight: 800; }
+  .inv-muted { color: #475569 !important; font-size: 12.5px; white-space: pre-line; }
+  .inv-title { font-size: 28px; font-weight: 900; text-align: right; letter-spacing: -0.03em; }
+  .inv-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .inv-meta h4 { margin: 0 0 5px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b !important; }
+  .inv-tbl { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
+  .inv-tbl th { background: #f1f5f9; color: #334155 !important; border-bottom: 1px solid #cbd5e1; padding: 9px 10px; font-size: 11px; text-align: left; }
+  .inv-tbl td { border-bottom: 1px solid #e2e8f0; padding: 9px 10px; font-size: 13px; }
+  .num { text-align: right !important; font-variant-numeric: tabular-nums; }
+  .inv-totals { margin-left: auto; width: 250px; }
+  .inv-tot-row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 13px; color: #334155 !important; }
+  .inv-tot-row.grand { border-top: 2px solid #0f172a; margin-top: 6px; padding-top: 8px; font-size: 17px; font-weight: 800; color: #0f172a !important; }
+  .inv-foot { margin-top: 22px; padding-top: 14px; border-top: 1px solid #e2e8f0; font-size: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .upgrade-banner { background: linear-gradient(135deg, rgba(16,185,129,0.12), rgba(34,211,238,0.08)); border: 1px solid rgba(16,185,129,0.35); border-radius: 12px; padding: 14px 18px; margin-top: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  .upgrade-banner p { margin: 3px 0 0; color: var(--muted); font-size: 12.5px; }
+  @media (max-width: 940px) { .split { grid-template-columns: 1fr; } }
+  @media print {
+    @page { size: letter; margin: 0.5in; }
+    html, body { background: #ffffff !important; }
+    .no-print { display: none !important; }
+    .wrap { max-width: none !important; padding: 0 !important; }
+    .split { display: block !important; }
+    .inv-sheet { box-shadow: none !important; border: none !important; padding: 0 !important; border-radius: 0 !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar no-print">
+    <div class="brand">
+      <h1>Offline Freelance <span>Invoice Generator</span></h1>
+      <p>100% offline, zero watermarks, zero signups. Print → Save as PDF for an agency-grade client invoice.</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-cyan" id="btn-sample">Load Sample</button>
+      <button class="btn btn-danger" id="btn-clear">Reset</button>
+      <button class="btn btn-primary" id="btn-print">🖨 Print / Save as PDF</button>
+    </div>
+  </header>
+  <div class="split">
+    <div class="no-print">
+      <div class="card">
+        <h2>From (Your Business)</h2>
+        <div class="row">
+          <div class="field"><label>Business / Your Name</label><input id="f-biz" type="text" placeholder="Your Studio LLC" /></div>
+          <div class="field"><label>Email</label><input id="f-email" type="email" placeholder="billing@yourdomain.com" /></div>
+        </div>
+        <div class="field"><label>Address</label><textarea id="f-addr" rows="2" placeholder="123 Main St&#10;City, ST 12345"></textarea></div>
+      </div>
+      <div class="card">
+        <h2>Bill To &amp; Invoice Details</h2>
+        <div class="row">
+          <div class="field"><label>Client Name</label><input id="c-name" type="text" placeholder="Client Company LLC" /></div>
+          <div class="field"><label>Client Email</label><input id="c-email" type="email" placeholder="ap@client.com" /></div>
+        </div>
+        <div class="field" style="margin-bottom:10px;"><label>Client Address</label><textarea id="c-addr" rows="2"></textarea></div>
+        <div class="row">
+          <div class="field"><label>Invoice #</label><input id="inv-num" type="text" value="INV-2026-001" /></div>
+          <div class="field"><label>Issue Date</label><input id="inv-issue" type="date" /></div>
+          <div class="field"><label>Due Date</label><input id="inv-due" type="date" /></div>
+          <div class="field"><label>Currency</label><select id="inv-cur"><option value="$">$ USD</option><option value="€">€ EUR</option><option value="£">£ GBP</option><option value="CA$">CA$ CAD</option></select></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Line Items</h2>
+        <div id="lines-box"></div>
+        <button type="button" class="btn btn-sm btn-cyan" id="btn-add-line" style="margin-top:4px;">+ Add Line Item</button>
+        <div class="row" style="margin-top:12px;">
+          <div class="field"><label>Tax %</label><input id="inv-tax" type="number" step="0.1" min="0" value="0" /></div>
+          <div class="field"><label>Discount</label><input id="inv-disc" type="number" step="0.01" min="0" value="0" /></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Payment Instructions &amp; Notes</h2>
+        <div class="field" style="margin-bottom:10px;"><label>Payment Instructions</label><textarea id="inv-pay" rows="2" placeholder="ACH / Wire details, Zelle, or Stripe payment link"></textarea></div>
+        <div class="field"><label>Terms / Notes</label><textarea id="inv-notes" rows="2" placeholder="Thank you for your business! Net 15 payment terms."></textarea></div>
+      </div>
+    </div>
+    <div>
+      <div class="inv-sheet" id="preview"></div>
+      <div class="upgrade-banner no-print">
+        <div>
+          <strong style="color:var(--emerald-hi);">Need live time tracking, Harvest/Toggl CSV import &amp; 2026 Schedule C books?</strong>
+          <p>Check out <strong>HourBill Local ($19)</strong> &amp; <strong>SoloBooks Local ($24)</strong> — or grab both in the <strong>$39 Freelancer Freedom Bundle</strong> (one-time, zero subscriptions) at <strong>jacksonomari.gumroad.com</strong>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+var KEY = "free_invoice_gen_v1";
+function todayISO() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function addDays(iso, days) { var p = iso.split("-").map(Number); var dt = new Date(Date.UTC(p[0], p[1] - 1, p[2])); dt.setUTCDate(dt.getUTCDate() + days); return dt.toISOString().slice(0, 10); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function(c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function blankData() {
+  var t = todayISO();
+  return { biz: "", email: "", addr: "", cname: "", cemail: "", caddr: "", num: "INV-2026-001", issue: t, due: addDays(t, 15), cur: "$", tax: 0, disc: 0, pay: "", notes: "Payment due within 15 days. Thank you for your business!", lines: [{ desc: "", qty: 1, rate: 0 }] };
+}
+function sampleData() {
+  var t = todayISO();
+  return { biz: "Jackson Digital Studio", email: "billing@jacksondigital.co", addr: "400 Atlantic St, Suite 700\nStamford, CT 06901", cname: "Northstar Digital, LLC", cemail: "ap@northstardigital.io", caddr: "548 Market St\nSan Francisco, CA 94104", num: "INV-2026-101", issue: t, due: addDays(t, 15), cur: "$", tax: 0, disc: 0, pay: "ACH / Wire: Routing 021000021 · Acct 88420194\nZelle: billing@jacksondigital.co", notes: "Payment due Net 15. Thank you for your business!", lines: [{ desc: "Frontend Architecture & Responsive Redesign", qty: 12, rate: 125 }, { desc: "Performance Optimization & Cross-Browser QA", qty: 4.5, rate: 125 }] };
+}
+var data = (function() { try { var r = localStorage.getItem(KEY); if (r) return Object.assign(blankData(), JSON.parse(r)); } catch (e) {} return sampleData(); })();
+function save() { localStorage.setItem(KEY, JSON.stringify(data)); }
+function fmt(n) { return data.cur + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function syncInputs() {
+  var map = { "f-biz": "biz", "f-email": "email", "f-addr": "addr", "c-name": "cname", "c-email": "cemail", "c-addr": "caddr", "inv-num": "num", "inv-issue": "issue", "inv-due": "due", "inv-cur": "cur", "inv-tax": "tax", "inv-disc": "disc", "inv-pay": "pay", "inv-notes": "notes" };
+  Object.keys(map).forEach(function(id) { document.getElementById(id).value = data[map[id]] == null ? "" : data[map[id]]; });
+  renderLineInputs(); renderPreview();
+}
+function renderLineInputs() {
+  var box = document.getElementById("lines-box");
+  box.innerHTML = data.lines.map(function(l, i) {
+    return '<div class="line-row"><input type="text" placeholder="Service or deliverable" value="' + esc(l.desc) + '" oninput="updLine(' + i + ',\'desc\',this.value)" /><input type="number" step="0.01" min="0" placeholder="Qty" value="' + esc(l.qty) + '" oninput="updLine(' + i + ',\'qty\',this.value)" /><input type="number" step="0.01" min="0" placeholder="Rate" value="' + esc(l.rate) + '" oninput="updLine(' + i + ',\'rate\',this.value)" /><button type="button" class="btn btn-sm btn-danger" onclick="delLine(' + i + ')">✕</button></div>';
+  }).join("");
+}
+window.updLine = function(i, k, v) { data.lines[i][k] = k === "desc" ? v : Number(v || 0); save(); renderPreview(); };
+window.delLine = function(i) { if (data.lines.length > 1) data.lines.splice(i, 1); save(); renderLineInputs(); renderPreview(); };
+function renderPreview() {
+  var sub = +data.lines.reduce(function(s, l) { return s + Number(l.qty || 0) * Number(l.rate || 0); }, 0).toFixed(2);
+  var disc = Math.max(0, Number(data.disc || 0));
+  var taxable = Math.max(0, sub - disc);
+  var tax = +(taxable * (Math.max(0, Number(data.tax || 0)) / 100)).toFixed(2);
+  var total = +(taxable + tax).toFixed(2);
+  var rows = data.lines.map(function(l) {
+    var amt = Number(l.qty || 0) * Number(l.rate || 0);
+    return "<tr><td>" + esc(l.desc || "—") + '</td><td class="num">' + Number(l.qty || 0).toFixed(2) + '</td><td class="num">' + fmt(l.rate) + '</td><td class="num"><strong>' + fmt(amt) + "</strong></td></tr>";
+  }).join("");
+  document.getElementById("preview").innerHTML = '<div class="inv-head"><div><div class="inv-biz">' + esc(data.biz || "Your Business") + '</div><div class="inv-muted">' + esc(data.addr) + '</div><div class="inv-muted">' + esc(data.email) + '</div></div><div><div class="inv-title">INVOICE</div><div style="text-align:right;font-weight:700;margin-top:4px;">' + esc(data.num) + "</div></div></div>" +
+    '<div class="inv-meta"><div><h4>Bill To</h4><div style="font-weight:700;font-size:15px;">' + esc(data.cname || "Client Name") + '</div><div class="inv-muted">' + esc(data.caddr) + '</div><div class="inv-muted">' + esc(data.cemail) + '</div></div><div style="text-align:right;"><h4>Details</h4><div><strong>Issue Date:</strong> ' + esc(data.issue) + "</div><div><strong>Due Date:</strong> " + esc(data.due) + "</div></div></div>" +
+    '<table class="inv-tbl"><thead><tr><th>Description</th><th class="num">Qty / Hrs</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead><tbody>' + rows + "</tbody></table>" +
+    '<div class="inv-totals"><div class="inv-tot-row"><span>Subtotal</span><span>' + fmt(sub) + "</span></div>" +
+    (disc > 0 ? '<div class="inv-tot-row"><span>Discount</span><span>-' + fmt(disc) + "</span></div>" : "") +
+    (tax > 0 ? '<div class="inv-tot-row"><span>Tax (' + Number(data.tax) + "%)</span><span>" + fmt(tax) + "</span></div>" : "") +
+    '<div class="inv-tot-row grand"><span>Total Due</span><span>' + fmt(total) + "</span></div></div>" +
+    '<div class="inv-foot"><div><strong style="display:block;margin-bottom:4px;">Payment Instructions</strong><div class="inv-muted">' + esc(data.pay) + '</div></div><div><strong style="display:block;margin-bottom:4px;">Terms &amp; Notes</strong><div class="inv-muted">' + esc(data.notes) + "</div></div></div>";
+}
+var bindMap = { "f-biz": "biz", "f-email": "email", "f-addr": "addr", "c-name": "cname", "c-email": "cemail", "c-addr": "caddr", "inv-num": "num", "inv-issue": "issue", "inv-due": "due", "inv-cur": "cur", "inv-tax": "tax", "inv-disc": "disc", "inv-pay": "pay", "inv-notes": "notes" };
+Object.keys(bindMap).forEach(function(id) {
+  document.getElementById(id).addEventListener("input", function(e) {
+    var k = bindMap[id]; data[k] = (k === "tax" || k === "disc") ? Number(e.target.value || 0) : e.target.value;
+    save(); renderPreview();
+  });
+});
+document.getElementById("btn-add-line").addEventListener("click", function() { data.lines.push({ desc: "", qty: 1, rate: 0 }); save(); renderLineInputs(); renderPreview(); });
+document.getElementById("btn-sample").addEventListener("click", function() { data = sampleData(); save(); syncInputs(); });
+document.getElementById("btn-clear").addEventListener("click", function() { data = blankData(); save(); syncInputs(); });
+document.getElementById("btn-print").addEventListener("click", function() { window.print(); });
+syncInputs();
+</script>
+</body>
+</html>
